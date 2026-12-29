@@ -1,88 +1,135 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Discover real-world places connected to your favourite movies and TV series.">
-  <title>SceneSpot — Find the places behind the stories</title>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://nominatim.openstreetmap.org">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SceneSpot — Movie & TV Locations in New York City</title>
+  <meta name="description" content="Discover movie and TV filming locations across New York City, from Friends and Ghostbusters to Gossip Girl and Home Alone 2.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="SceneSpot home"><span class="brand-mark">✦</span> SceneSpot</a>
-    <span class="top-note">REAL PLACES. ON-SCREEN STORIES.</span>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="SceneSpot home">
+      <span class="brand-mark">S</span>
+      <span>SceneSpot</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#explore">Explore</a>
+      <a href="#about">About</a>
+    </nav>
   </header>
 
-  <main>
+  <main id="top">
     <section class="hero">
-      <div class="eyebrow">YOUR PERSONAL FILM LOCATION GUIDE</div>
-      <h1>Step into the stories<br><em>you love.</em></h1>
-      <p>Find movie and TV locations around you, from iconic filming spots to places that inspired your favourite scenes.</p>
-      <form id="search-form" class="search-form">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="address-input" type="search" placeholder="Enter an address, city or landmark…" autocomplete="street-address" aria-label="Search an address">
-        <button type="submit">Explore nearby <span>→</span></button>
-      </form>
-      <div class="search-meta">
-        <button id="locate-btn" class="text-button" type="button">◎ Use my current location</button>
-        <span id="status" role="status">Start with New York City or search anywhere.</span>
+      <div class="hero-inner">
+        <p class="eyebrow">New York City · On screen</p>
+        <h1>Lights. Camera.<br><em>New York.</em></h1>
+        <p class="hero-copy">Step into the places behind your favourite movie and TV moments — from Greenwich Village stoops to Brooklyn bridges and Bronx neighbourhoods.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#explore">Explore the map</a>
+          <a class="button button-ghost" href="#about">How it works</a>
+        </div>
+      </div>
+      <div class="hero-stats" aria-label="Site statistics">
+        <div><strong id="stat-locations">0</strong><span>Locations</span></div>
+        <div><strong id="stat-productions">0</strong><span>Productions</span></div>
+        <div><strong>5</strong><span>Boroughs</span></div>
       </div>
     </section>
 
-    <section class="content-wrap">
+    <section class="explore" id="explore">
       <div class="section-heading">
         <div>
-          <div class="eyebrow">THE WORLD IS YOUR SET</div>
-          <h2>Discover nearby scenes</h2>
+          <p class="eyebrow">The guide</p>
+          <h2>Find your scene</h2>
         </div>
-        <label class="radius-control">Search radius
-          <select id="radius-select" aria-label="Search radius">
-            <option value="2">2 km</option>
-            <option value="5" selected>5 km</option>
-            <option value="10">10 km</option>
-            <option value="25">25 km</option>
-            <option value="50">50 km</option>
-          </select>
+        <p class="section-note">Search by production, address or neighbourhood. Every entry is labelled by location type.</p>
+      </div>
+
+      <div class="controls" role="search">
+        <label class="search-field">
+          <span class="sr-only">Search locations</span>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="search" type="search" placeholder="Try Friends, Brooklyn or Bedford Street…" autocomplete="off">
         </label>
+        <label>
+          <span>Genre</span>
+          <select id="filter-genre"><option value="All">All genres</option></select>
+        </label>
+        <label>
+          <span>Format</span>
+          <select id="filter-format"><option value="All">Movies & TV</option></select>
+        </label>
+        <label>
+          <span>Borough</span>
+          <select id="filter-borough"><option value="All">All boroughs</option></select>
+        </label>
+        <label>
+          <span>Location type</span>
+          <select id="filter-type"><option value="All">All types</option></select>
+        </label>
+        <button id="reset" class="reset" type="button">Reset</button>
       </div>
 
-      <div class="filters" aria-label="Filter locations">
-        <button class="filter active" data-filter="all" type="button">All places</button>
-        <button class="filter" data-filter="movie" type="button">🎬 Movies</button>
-        <button class="filter" data-filter="series" type="button">📺 TV series</button>
-        <button class="filter" data-filter="filming" type="button">Actual filming</button>
-        <button class="filter" data-filter="inspired" type="button">Inspired / featured</button>
-        <button class="filter" data-filter="saved" type="button">♡ Saved</button>
-      </div>
-
-      <div class="map-layout">
-        <div class="map-panel">
-          <div id="map" aria-label="Map of movie and TV locations"></div>
-          <div class="map-caption"><span class="map-dot"></span> Select a pin to discover its story</div>
+      <div class="map-wrap">
+        <div id="map" aria-label="Interactive map of filming locations in New York City"></div>
+        <div class="map-legend">
+          <span><i class="dot actual"></i>Filming location</span>
+          <span><i class="dot inspired"></i>Inspired setting</span>
+          <span><i class="dot experience"></i>Fan experience</span>
         </div>
-        <aside class="results-panel">
-          <div class="results-top">
-            <div><h3 id="results-title">Popular NYC locations</h3><p id="results-count">A starter collection to explore</p></div>
-            <span class="count-pill" id="count-pill">12</span>
-          </div>
-          <div id="place-list" class="place-list"></div>
-        </aside>
       </div>
-      <p class="coverage-note"><strong>About the collection:</strong> SceneSpot currently includes a hand-curated starter collection in New York City. Searching another city moves the map, but you'll only see locations where the collection has entries. You can add more locations in <code>app.js</code>.</p>
+
+      <div class="results-head">
+        <p id="result-count" aria-live="polite">Loading locations…</p>
+        <button id="locate" class="text-button" type="button">Centre map on NYC</button>
+      </div>
+      <div id="cards" class="card-grid"></div>
+      <p id="empty" class="empty" hidden>No locations match those filters. Try widening your search.</p>
+    </section>
+
+    <section class="about" id="about">
+      <div>
+        <p class="eyebrow">A note on accuracy</p>
+        <h2>Three kinds of places, clearly labelled.</h2>
+      </div>
+      <div class="about-grid">
+        <article>
+          <span class="type-pill actual">Filming location</span>
+          <h3>Actually filmed here</h3>
+          <p>Exterior or interior scenes were shot on location. Private homes and businesses may not be open to visitors.</p>
+        </article>
+        <article>
+          <span class="type-pill inspired">Inspired setting</span>
+          <h3>The real-life inspiration</h3>
+          <p>A place linked to the story or production, even if the scene was built on a soundstage elsewhere.</p>
+        </article>
+        <article>
+          <span class="type-pill experience">Fan experience</span>
+          <h3>Made for fans</h3>
+          <p>Exhibitions, studios, tours and themed shops — places to visit rather than filming sites.</p>
+        </article>
+      </div>
+      <p class="disclaimer">SceneSpot is an independent fan project. Always respect residents and private property, check opening hours before travelling, and confirm details with the venue. Location data is curated and may change.</p>
     </section>
   </main>
 
   <footer>
-    <span>✦ SceneSpot</span>
-    <span>Map data © OpenStreetMap contributors · Geocoding by Nominatim</span>
+    <a class="brand" href="#top"><span class="brand-mark">S</span><span>SceneSpot</span></a>
+    <p>Made for the love of New York and the movies.</p>
+    <a href="https://github.com/jenjenben10/spot" target="_blank" rel="noopener">View on GitHub</a>
   </footer>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <dialog id="location-dialog" class="location-dialog">
+    <button class="dialog-close" type="button" aria-label="Close details">×</button>
+    <div id="dialog-content"></div>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
